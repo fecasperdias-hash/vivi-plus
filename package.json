@@ -1,0 +1,12 @@
+{
+  "name": "lumo",
+  "private": true,
+  "workspaces": [
+    "apps/server"
+  ],
+  "scripts": {
+    "server": "npm -w apps/server run dev",
+    "test": "npm -w apps/server test",
+    "mobile": "npm --prefix apps/mobile run start"
+  }
+}

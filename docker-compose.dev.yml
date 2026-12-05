@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:17
+    environment: { POSTGRES_USER: lumo, POSTGRES_PASSWORD: lumo, POSTGRES_DB: lumo }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  livekit:
+    image: livekit/livekit-server:latest
+    command: --config /etc/livekit.yaml
+    ports: ["7880:7880", "7881:7881", "7882:7882/udp"]
+    volumes: ["./livekit.yaml:/etc/livekit.yaml:ro"]
+
+  server:
+    build: ./apps/server
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://lumo:lumo@postgres:5432/lumo
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET}
+      LIVEKIT_URL: ${LIVEKIT_URL:-ws://localhost:7880}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-devkey}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:?defina LIVEKIT_API_SECRET}
+      PAYMENTS_PROVIDER: stripe
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?}
+    ports: ["4000:4000"]
+    depends_on: [postgres, livekit]
+
+volumes:
+  pgdata:
